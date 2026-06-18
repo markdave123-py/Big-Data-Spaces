@@ -1,0 +1,30 @@
+{
+  "@context": {
+    "edc": "https://w3id.org/edc/v0.0.1/ns/",
+    "lagosmove": "https://lagosmove.ng/edc/v1/ns/"
+  },
+  "@type": "edc:AssetEntryDto",
+  "@id": "asset-lastma-incident-report",
+  "edc:properties": {
+    "edc:id": "asset-lastma-incident-report",
+    "edc:name": "LASTMA — Traffic Incident Report Stream",
+    "edc:description": "Real-time traffic incident and road condition reports submitted by Lagos State Traffic Management Authority (LASTMA) field officers and automated roadside sensor systems. Covers all major arterial roads, expressways, and bridges across Lagos State. Each event record contains: incident_id, zone_id, road_segment_id, incident_type (ACCIDENT | BREAKDOWN | ROAD_WORK | FLOODING | CHECKPOINT | SIGNAL_FAULT), severity (LOW | MEDIUM | HIGH), timestamp_utc, estimated_clearance_utc, lanes_affected.",
+    "edc:version": "1.0.0",
+    "edc:contenttype": "application/json",
+    "lagosmove:participantId": "MPID-LASTMA-NG-001",
+    "lagosmove:participantRole": "Provider",
+    "lagosmove:dataCategory": "IncidentReport",
+    "lagosmove:coverageArea": "Lagos State — All LGAs",
+    "lagosmove:updateFrequency": "on-event",
+    "lagosmove:piiExcluded": true,
+    "lagosmove:excludedFields": ["officer_id", "vehicle_owner_details", "licence_plate_full"]
+  },
+  "edc:dataAddress": {
+    "edc:type": "HttpData",
+    "edc:baseUrl": "http://lastma-provider-dataplane:9292/api/v1/data/incidents",
+    "edc:authKey": "Authorization",
+    "edc:authCode": "{{PROVIDER_DATA_TOKEN}}",
+    "edc:proxyPath": "false",
+    "edc:proxyQueryParams": "true"
+  }
+}

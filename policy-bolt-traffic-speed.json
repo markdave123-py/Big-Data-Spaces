@@ -1,0 +1,51 @@
+{
+  "@context": {
+    "edc": "https://w3id.org/edc/v0.0.1/ns/",
+    "lagosmove": "https://lagosmove.ng/edc/v1/ns/",
+    "odrl": "http://www.w3.org/ns/odrl/2/"
+  },
+  "@type": "edc:PolicyDefinition",
+  "@id": "policy-bolt-traffic-speed-lastma-only",
+  "edc:policy": {
+    "@type": "odrl:Set",
+    "odrl:permission": [
+      {
+        "odrl:action": "odrl:use",
+        "odrl:constraint": [
+          {
+            "@type": "odrl:AtomicConstraint",
+            "odrl:leftOperand": "lagosmove:MobilityParticipantID",
+            "odrl:operator": "odrl:eq",
+            "odrl:rightOperand": "MPID-LASTMA-NG-001",
+            "lagosmove:constraintPurpose": "Restricts access exclusively to the Lagos State Traffic Management Authority consumer connector. No other participant may negotiate a contract for this asset."
+          },
+          {
+            "@type": "odrl:AtomicConstraint",
+            "odrl:leftOperand": "lagosmove:RequestedDataField",
+            "odrl:operator": "odrl:isNoneOf",
+            "odrl:rightOperand": ["driver_id", "passenger_id", "trip_id", "vehicle_plate"],
+            "lagosmove:constraintPurpose": "Structural PII exclusion. Any query requesting excluded fields will cause policy evaluation to fail and the contract offer to be rejected."
+          },
+          {
+            "@type": "odrl:AtomicConstraint",
+            "odrl:leftOperand": "edc:inForceDate",
+            "odrl:operator": "odrl:lteq",
+            "odrl:rightOperand": {
+              "@value": "2026-12-31T23:59:59Z",
+              "@type": "xsd:dateTimeStamp"
+            },
+            "lagosmove:constraintPurpose": "Temporal boundary. All active contracts negotiated under this policy automatically expire on 31 December 2026 and must be renegotiated."
+          }
+        ]
+      }
+    ],
+    "odrl:prohibition": [
+      {
+        "odrl:action": "odrl:distribute",
+        "lagosmove:prohibitionPurpose": "The consumer (LASTMA) may not redistribute or re-expose the streamed Bolt speed data to any third party outside the LagosMove data space."
+      }
+    ]
+  },
+  "lagosmove:linkedAsset": "asset-bolt-traffic-speed-event",
+  "lagosmove:policyVersion": "1.0.0"
+}

@@ -1,0 +1,35 @@
+{
+  "@context": {
+    "edc": "https://w3id.org/edc/v0.0.1/ns/",
+    "lagosmove": "https://lagosmove.ng/edc/v1/ns/"
+  },
+  "@type": "edc:AssetEntryDto",
+  "@id": "asset-lamata-brt-load-event",
+  "edc:properties": {
+    "edc:id": "asset-lamata-brt-load-event",
+    "edc:name": "LAMATA — BRT Load Event Stream",
+    "edc:description": "Real-time Bus Rapid Transit (BRT) passenger load and schedule adherence data across all active LAMATA routes in Lagos. Data sourced from onboard passenger counting sensors and GPS tracking units fitted to the Blue BRT fleet. Each event record contains: route_id, terminal_id, timestamp_utc, current_load_percent, scheduled_arrival, actual_arrival, delay_minutes, direction (INBOUND | OUTBOUND).",
+    "edc:version": "1.0.0",
+    "edc:contenttype": "application/json",
+    "lagosmove:participantId": "MPID-LAMATA-NG-001",
+    "lagosmove:participantRole": "Provider",
+    "lagosmove:dataCategory": "BRTLoadEvent",
+    "lagosmove:routes": [
+      "BRT-MILE12-TBS",
+      "BRT-IKORODU-TBS",
+      "BRT-OSHODI-APAPA",
+      "BRT-LEKKI-AJAH"
+    ],
+    "lagosmove:updateFrequency": "120s",
+    "lagosmove:piiExcluded": true,
+    "lagosmove:excludedFields": ["passenger_card_id", "journey_id", "fare_paid"]
+  },
+  "edc:dataAddress": {
+    "edc:type": "HttpData",
+    "edc:baseUrl": "http://lamata-provider-dataplane:9292/api/v1/data/brt-load",
+    "edc:authKey": "Authorization",
+    "edc:authCode": "{{PROVIDER_DATA_TOKEN}}",
+    "edc:proxyPath": "false",
+    "edc:proxyQueryParams": "true"
+  }
+}

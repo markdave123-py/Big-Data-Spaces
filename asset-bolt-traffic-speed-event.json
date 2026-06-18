@@ -1,0 +1,38 @@
+{
+  "@context": {
+    "edc": "https://w3id.org/edc/v0.0.1/ns/",
+    "lagosmove": "https://lagosmove.ng/edc/v1/ns/"
+  },
+  "@type": "edc:AssetEntryDto",
+  "@id": "asset-bolt-traffic-speed-event",
+  "edc:properties": {
+    "edc:id": "asset-bolt-traffic-speed-event",
+    "edc:name": "Bolt Nigeria — Traffic Speed Event Stream",
+    "edc:description": "Anonymised, real-time GPS-derived vehicle speed readings aggregated by road segment and zone within Lagos State. Data is produced by active Bolt Nigeria ride-hailing trips. Driver identifiers and personal data are structurally excluded at the asset layer. Each event record contains: zone_id, road_segment_id, timestamp_utc, avg_speed_kmh, sample_count, congestion_level (LOW | MEDIUM | HIGH | CRITICAL).",
+    "edc:version": "1.0.0",
+    "edc:contenttype": "application/json",
+    "lagosmove:participantId": "MPID-BOLT-NG-001",
+    "lagosmove:participantRole": "Provider",
+    "lagosmove:dataCategory": "TrafficSpeedEvent",
+    "lagosmove:coverageZones": [
+      "Lagos Island",
+      "Lekki",
+      "Victoria Island",
+      "Ikeja",
+      "Surulere",
+      "Yaba",
+      "Ajah"
+    ],
+    "lagosmove:updateFrequency": "60s",
+    "lagosmove:piiExcluded": true,
+    "lagosmove:excludedFields": ["driver_id", "passenger_id", "trip_id", "vehicle_plate"]
+  },
+  "edc:dataAddress": {
+    "edc:type": "HttpData",
+    "edc:baseUrl": "http://bolt-provider-dataplane:9292/api/v1/data/traffic-speed",
+    "edc:authKey": "Authorization",
+    "edc:authCode": "{{PROVIDER_DATA_TOKEN}}",
+    "edc:proxyPath": "false",
+    "edc:proxyQueryParams": "true"
+  }
+}

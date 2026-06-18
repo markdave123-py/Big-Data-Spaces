@@ -1,0 +1,95 @@
+[
+  {
+    "httpRequest": {
+      "method": "GET",
+      "path": "/api/traffic-speed"
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": ["application/json"]
+      },
+      "body": {
+        "json": {
+          "data_space_participant": "MPID-BOLT-NG-001",
+          "asset_id": "asset-bolt-traffic-speed-event",
+          "generated_utc": "2026-06-17T07:45:00Z",
+          "records": [
+            {
+              "zone_id": "ZONE-LI-001",
+              "zone_name": "Lagos Island",
+              "road_segment_id": "SEG-CARTER-BRIDGE",
+              "road_name": "Carter Bridge",
+              "timestamp_utc": "2026-06-17T07:45:00Z",
+              "avg_speed_kmh": 8,
+              "sample_count": 47,
+              "congestion_level": "CRITICAL"
+            },
+            {
+              "zone_id": "ZONE-VI-001",
+              "zone_name": "Victoria Island",
+              "road_segment_id": "SEG-AHMADU-BELLO",
+              "road_name": "Ahmadu Bello Way",
+              "timestamp_utc": "2026-06-17T07:45:00Z",
+              "avg_speed_kmh": 14,
+              "sample_count": 31,
+              "congestion_level": "HIGH"
+            },
+            {
+              "zone_id": "ZONE-LK-001",
+              "zone_name": "Lekki",
+              "road_segment_id": "SEG-LEKKI-EPRESS-1",
+              "road_name": "Lekki-Epe Expressway (Chevron-Lekki Junction)",
+              "timestamp_utc": "2026-06-17T07:45:00Z",
+              "avg_speed_kmh": 11,
+              "sample_count": 62,
+              "congestion_level": "CRITICAL"
+            },
+            {
+              "zone_id": "ZONE-IK-001",
+              "zone_name": "Ikeja",
+              "road_segment_id": "SEG-ALLEN-AVENUE",
+              "road_name": "Allen Avenue",
+              "timestamp_utc": "2026-06-17T07:45:00Z",
+              "avg_speed_kmh": 22,
+              "sample_count": 28,
+              "congestion_level": "MEDIUM"
+            },
+            {
+              "zone_id": "ZONE-SU-001",
+              "zone_name": "Surulere",
+              "road_segment_id": "SEG-WESTERN-AVE",
+              "road_name": "Western Avenue",
+              "timestamp_utc": "2026-06-17T07:45:00Z",
+              "avg_speed_kmh": 17,
+              "sample_count": 19,
+              "congestion_level": "HIGH"
+            },
+            {
+              "zone_id": "ZONE-YB-001",
+              "zone_name": "Yaba",
+              "road_segment_id": "SEG-HERBERT-MACAULAY",
+              "road_name": "Herbert Macaulay Way",
+              "timestamp_utc": "2026-06-17T07:45:00Z",
+              "avg_speed_kmh": 31,
+              "sample_count": 15,
+              "congestion_level": "MEDIUM"
+            },
+            {
+              "zone_id": "ZONE-AJ-001",
+              "zone_name": "Ajah",
+              "road_segment_id": "SEG-AJAH-ROUNDABOUT",
+              "road_name": "Ajah Roundabout Approach",
+              "timestamp_utc": "2026-06-17T07:45:00Z",
+              "avg_speed_kmh": 9,
+              "sample_count": 38,
+              "congestion_level": "CRITICAL"
+            }
+          ],
+          "pii_excluded": true,
+          "excluded_fields_confirmed": ["driver_id", "passenger_id", "trip_id", "vehicle_plate"]
+        }
+      }
+    }
+  }
+]

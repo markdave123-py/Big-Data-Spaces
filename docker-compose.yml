@@ -1,0 +1,146 @@
+version: "3.9"
+
+# =============================================================================
+# LagosMove Data Space — Minimum Viable Dataspace (MVD)
+# Eclipse Dataspace Components (EDC) local deployment
+#
+# Participants simulated in this MVD:
+#   Provider Node A  : Bolt Nigeria  (TrafficSpeedEvent)
+#   Consumer Node    : LASTMA        (Lagos Congestion Index consumer)
+#
+# Architecture:
+#   Each participant runs two containers:
+#     1. Control Plane  — identity, contracts, policy negotiation
+#     2. Data Plane     — high-speed data streaming
+#
+# Usage:
+#   docker compose up -d
+#   Then use the Postman collection (Appendix E) to drive the transaction.
+# =============================================================================
+
+networks:
+  lagosmove-net:
+    driver: bridge
+
+# ---------------------------------------------------------------------------
+# PROVIDER NODE — Bolt Nigeria
+# ---------------------------------------------------------------------------
+services:
+
+  bolt-control-plane:
+    image: ghcr.io/eclipse-edc/connector:0.7.0
+    container_name: bolt-control-plane
+    environment:
+      EDC_PARTICIPANT_ID: "MPID-BOLT-NG-001"
+      EDC_API_AUTH_KEY: "bolt-cp-api-key"
+
+      # Management API — used by Postman to register assets, policies, contracts
+      WEB_HTTP_MANAGEMENT_PORT: "8182"
+      WEB_HTTP_MANAGEMENT_PATH: "/api/v1/management"
+
+      # Protocol API — used by consumer control plane for negotiation
+      WEB_HTTP_PROTOCOL_PORT: "8282"
+      WEB_HTTP_PROTOCOL_PATH: "/api/v1/dsp"
+
+      # Data Plane signalling endpoint
+      EDC_DATAPLANE_SELECTOR_BOLT_DP_URL: "http://bolt-data-plane:9192/api/v1/dataplane"
+
+      # Identity — Mobility Participant ID issued by LagosMove IdP
+      EDC_IDENTITY_DID_URL: "did:web:lagosmove.ng:participants:bolt-ng"
+
+      # In-memory stores for MVD (replace with PostgreSQL for production)
+      EDC_DATASOURCE_DEFAULT_URL: "jdbc:h2:mem:bolt-cp"
+    ports:
+      - "8182:8182"   # Management API
+      - "8282:8282"   # Protocol / DSP API
+    networks:
+      - lagosmove-net
+
+  bolt-data-plane:
+    image: ghcr.io/eclipse-edc/connector:0.7.0
+    container_name: bolt-data-plane
+    environment:
+      EDC_PARTICIPANT_ID: "MPID-BOLT-NG-001"
+
+      # Data Plane public API — receives transfer token, opens streaming channel
+      WEB_HTTP_PUBLIC_PORT: "9292"
+      WEB_HTTP_PUBLIC_PATH: "/api/v1/public"
+
+      # Internal control port — receives authorization from Control Plane
+      WEB_HTTP_CONTROL_PORT: "9192"
+      WEB_HTTP_CONTROL_PATH: "/api/v1/dataplane"
+
+      # Simulated Lagos traffic speed dataset
+      # In MVD, this reads from a local JSON file mounted as a volume
+      EDC_DATASOURCE_BACKEND_TYPE: "HttpData"
+      EDC_DATASOURCE_BACKEND_BASEURL: "http://bolt-mock-data:8080/api/traffic-speed"
+    ports:
+      - "9292:9292"   # Public streaming API
+    volumes:
+      - ./mock-data:/mock-data:ro
+    networks:
+      - lagosmove-net
+
+# ---------------------------------------------------------------------------
+# CONSUMER NODE — LASTMA
+# ---------------------------------------------------------------------------
+
+  lastma-control-plane:
+    image: ghcr.io/eclipse-edc/connector:0.7.0
+    container_name: lastma-control-plane
+    environment:
+      EDC_PARTICIPANT_ID: "MPID-LASTMA-NG-001"
+      EDC_API_AUTH_KEY: "lastma-cp-api-key"
+
+      # Management API
+      WEB_HTTP_MANAGEMENT_PORT: "8183"
+      WEB_HTTP_MANAGEMENT_PATH: "/api/v1/management"
+
+      # Protocol API — communicates with Bolt provider control plane
+      WEB_HTTP_PROTOCOL_PORT: "8283"
+      WEB_HTTP_PROTOCOL_PATH: "/api/v1/dsp"
+
+      # Points to Bolt provider for catalog queries
+      EDC_REMOTE_CATALOG_URL: "http://bolt-control-plane:8282/api/v1/dsp"
+
+      EDC_IDENTITY_DID_URL: "did:web:lagosmove.ng:participants:lastma-ng"
+      EDC_DATASOURCE_DEFAULT_URL: "jdbc:h2:mem:lastma-cp"
+    ports:
+      - "8183:8183"   # Management API
+      - "8283:8283"   # Protocol / DSP API
+    networks:
+      - lagosmove-net
+
+  lastma-data-plane:
+    image: ghcr.io/eclipse-edc/connector:0.7.0
+    container_name: lastma-data-plane
+    environment:
+      EDC_PARTICIPANT_ID: "MPID-LASTMA-NG-001"
+
+      # Receives streamed data from Bolt Data Plane
+      WEB_HTTP_PUBLIC_PORT: "9293"
+      WEB_HTTP_PUBLIC_PATH: "/api/v1/public"
+
+      WEB_HTTP_CONTROL_PORT: "9193"
+      WEB_HTTP_CONTROL_PATH: "/api/v1/dataplane"
+    ports:
+      - "9293:9293"
+    networks:
+      - lagosmove-net
+
+# ---------------------------------------------------------------------------
+# MOCK DATA SERVER — Simulated Bolt Nigeria traffic feed
+# Serves sample Lagos traffic speed JSON (Appendix B dataset)
+# ---------------------------------------------------------------------------
+
+  bolt-mock-data:
+    image: mockserver/mockserver:latest
+    container_name: bolt-mock-data
+    environment:
+      MOCKSERVER_INITIALIZATION_JSON_PATH: /mock-data/bolt-traffic-feed.json
+    ports:
+      - "8080:1080"
+    volumes:
+      - ./mock-data:/mock-data:ro
+    networks:
+      - lagosmove-net

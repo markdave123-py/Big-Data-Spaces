@@ -1,0 +1,54 @@
+{
+  "@context": {
+    "edc": "https://w3id.org/edc/v0.0.1/ns/",
+    "lagosmove": "https://lagosmove.ng/edc/v1/ns/",
+    "odrl": "http://www.w3.org/ns/odrl/2/"
+  },
+  "@type": "edc:PolicyDefinition",
+  "@id": "policy-lastma-incident-report-registered-participants",
+  "edc:policy": {
+    "@type": "odrl:Set",
+    "odrl:permission": [
+      {
+        "odrl:action": "odrl:use",
+        "odrl:constraint": [
+          {
+            "@type": "odrl:AtomicConstraint",
+            "odrl:leftOperand": "lagosmove:MobilityParticipantID",
+            "odrl:operator": "odrl:isAnyOf",
+            "odrl:rightOperand": [
+              "MPID-BOLT-NG-001",
+              "MPID-INDRIVE-NG-001",
+              "MPID-LAMATA-NG-001",
+              "MPID-LASG-TRANSPORT-001"
+            ],
+            "lagosmove:constraintPurpose": "Incident report data is accessible to all registered LagosMove participants. Unlike speed and BRT load data, incident reports are classified as public safety data and are shared more broadly to all verified connector operators."
+          },
+          {
+            "@type": "odrl:AtomicConstraint",
+            "odrl:leftOperand": "lagosmove:RequestedDataField",
+            "odrl:operator": "odrl:isNoneOf",
+            "odrl:rightOperand": ["officer_id", "vehicle_owner_details", "licence_plate_full"],
+            "lagosmove:constraintPurpose": "PII exclusion — officer and vehicle owner identity fields are structurally excluded from all access grants."
+          },
+          {
+            "@type": "odrl:AtomicConstraint",
+            "odrl:leftOperand": "edc:inForceDate",
+            "odrl:operator": "odrl:lteq",
+            "odrl:rightOperand": {
+              "@value": "2026-12-31T23:59:59Z",
+              "@type": "xsd:dateTimeStamp"
+            }
+          }
+        ]
+      }
+    ],
+    "odrl:prohibition": [
+      {
+        "odrl:action": "odrl:distribute"
+      }
+    ]
+  },
+  "lagosmove:linkedAsset": "asset-lastma-incident-report",
+  "lagosmove:policyVersion": "1.0.0"
+}

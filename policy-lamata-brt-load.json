@@ -1,0 +1,49 @@
+{
+  "@context": {
+    "edc": "https://w3id.org/edc/v0.0.1/ns/",
+    "lagosmove": "https://lagosmove.ng/edc/v1/ns/",
+    "odrl": "http://www.w3.org/ns/odrl/2/"
+  },
+  "@type": "edc:PolicyDefinition",
+  "@id": "policy-lamata-brt-load-lastma-only",
+  "edc:policy": {
+    "@type": "odrl:Set",
+    "odrl:permission": [
+      {
+        "odrl:action": "odrl:use",
+        "odrl:constraint": [
+          {
+            "@type": "odrl:AtomicConstraint",
+            "odrl:leftOperand": "lagosmove:MobilityParticipantID",
+            "odrl:operator": "odrl:eq",
+            "odrl:rightOperand": "MPID-LASTMA-NG-001",
+            "lagosmove:constraintPurpose": "Restricts access to the LASTMA consumer connector only. LAMATA BRT load data is not accessible to commercial ride-hailing operators or logistics firms under this policy."
+          },
+          {
+            "@type": "odrl:AtomicConstraint",
+            "odrl:leftOperand": "lagosmove:RequestedDataField",
+            "odrl:operator": "odrl:isNoneOf",
+            "odrl:rightOperand": ["passenger_card_id", "journey_id", "fare_paid"],
+            "lagosmove:constraintPurpose": "Structural exclusion of passenger financial and identity data. Only aggregate load and schedule data is accessible."
+          },
+          {
+            "@type": "odrl:AtomicConstraint",
+            "odrl:leftOperand": "edc:inForceDate",
+            "odrl:operator": "odrl:lteq",
+            "odrl:rightOperand": {
+              "@value": "2026-12-31T23:59:59Z",
+              "@type": "xsd:dateTimeStamp"
+            }
+          }
+        ]
+      }
+    ],
+    "odrl:prohibition": [
+      {
+        "odrl:action": "odrl:distribute"
+      }
+    ]
+  },
+  "lagosmove:linkedAsset": "asset-lamata-brt-load-event",
+  "lagosmove:policyVersion": "1.0.0"
+}
